@@ -4,9 +4,10 @@
 #include "graph_algs.h"
 
 #define BUF_SIZE 0x100000
+#define MAX_LINE_LEN 256    // most a single IGG_FPRINTF can write
 
-static char BUFFER[BUF_SIZE];
-static size_t write_siz = 0;
+inline char BUFFER[BUF_SIZE];
+inline size_t write_siz = 0;
 
 typedef struct
 {
@@ -47,5 +48,26 @@ static inline void write_chars(FILE *fp, const char *wstring, size_t len_str){
 
 }
 
+#if defined(__has_include) && __has_include(<fmt/compile.h>)
+    #define FMT_HEADER_ONLY     // no -lfmt needed
+    #include <fmt/compile.h>
+
+// Macro to allow for use of faster fmt library if on machine for string formatting
+    #define IGG_FPRINTF(FP, FMT_LITERAL, SN_LITERAL, ...) do {                         \
+         if (BUF_SIZE - write_siz < MAX_LINE_LEN) flushBuffer(FP);                     \
+         write_siz = fmt::format_to(BUFFER + write_siz, FMT_COMPILE(FMT_LITERAL),      \
+         __VA_ARGS__) - BUFFER;                                                        \
+    } while (0)
+
+#else
+    #warning "FMT not found on machine; using standard string formatting"
+
+    #define IGG_FPRINTF(FP, FMT_LITERAL, SN_LITERAL, ...) do {                         \
+         if (BUF_SIZE - write_siz < MAX_LINE_LEN) flushBuffer(FP);                     \
+         write_siz += snprintf(BUFFER + write_siz, MAX_LINE_LEN, SN_LITERAL,           \
+         __VA_ARGS__);                                                                 \
+    } while (0)
+
+#endif
 
 #endif //INTERFERENCE_GRAPH_GENERATOR_IO_OPS_H

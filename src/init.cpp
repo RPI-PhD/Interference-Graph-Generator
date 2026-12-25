@@ -105,6 +105,7 @@ LINE_TYPE set_up_blocks(char *&line, Function &blocks,
         case 'r':
 
             if (strncmp(no_space,"ret",3) == 0){
+                compute_use_def_instr(no_space,block,regMap,reg_idx,is_phi); // returned register is live until here
                 return LINE_TYPE::BRANCH;
             }
             goto default_case;
@@ -253,7 +254,7 @@ void compute_successors(const char *line,
     size_t original_num_succ, old_succ_len;
     int succ_label, i;
 
-    instr_idx = block->num_instr - 1;
+    instr_idx = block->num_instr;
 
     // First separate out the sub-instructions in the branch line
 
@@ -307,15 +308,17 @@ void compute_successors(const char *line,
         }
         else {
 
-            block->instrcts[instr_idx].size_use++;
-            size_t sz = block->instrcts[instr_idx].size_use;
+            block->instrcts[instr_idx].func_name = NULL;
+            block->instrcts[instr_idx].size_def = 0;
+            block->instrcts[instr_idx].size_use = 1;
+            block->num_instr++;
 
             if (regMap.find(token) == regMap.end()){
                 regMap[token] = reg_idx;
 
                 reg_idx++;
             }
-            strcpy(block->instrcts[instr_idx].use[sz - 1],token);
+            strcpy(block->instrcts[instr_idx].use[0],token);
 
         }
     }

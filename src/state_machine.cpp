@@ -1,7 +1,3 @@
-//
-// Created by haven on 12/23/25.
-//
-
 #include "../include/state_machine.h"
 
 const char * phi_machine(const char *p, long &len)
@@ -38,7 +34,11 @@ const char * reg_machine(const char *p, long &len)
     const char * start = NULL;
     len = 0;
 
-    for (; *p != '%' && *p != '\n'; ++p) { if (*p == '(') p += 2; } // need to check for edge case '(%'
+    for (; *p != '\n'; ++p)
+    {
+
+        if (*p == '%' && strncmp(p,"%struct.",8) != 0 && strncmp(p,"%union.",7) != 0) break;
+    }
 
     while (*p != '\n' && *p != ',' && *p != ' ' && *p != ')'){
         if (*p == '%'){

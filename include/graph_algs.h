@@ -98,7 +98,7 @@ void verify_colors(CSR * csr, Edge_list_funcs * el);
             live := use(I) ∪ (live − def(I));
  */
 void generate_edge_list(Function &blocks,
-                        Register_mapping regmap,
+                        const Register_mapping &regmap,
                         Edge_list_funcs * el);
 
 int find_func(Edge_list_funcs * el_list, char* query, int num_funcs);

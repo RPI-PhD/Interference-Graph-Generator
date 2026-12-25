@@ -47,10 +47,19 @@ int main(int argc, char **argv){
     strcat(graph_file_ttl,"/output_graph/");
     strncat(graph_file_ttl,last+1,size_noll);
 
-    analyze_registers(fp,graph_file_ttl ,size, flags->recursive, flags->coloring);
+    strcat(graph_file_ttl, ".txt");
 
+    for (int i = 0; i < 10000; ++i) {
+        // fprintf(stderr, "Iteration: %d\n", i);
+        //
+        rewind(fp);
+
+        analyze_registers(fp, graph_file_ttl, size,
+                          flags->recursive, flags->coloring);
+    }
+
+    fclose(fp);
     free(flags);
-
 
     return EXIT_SUCCESS;
 

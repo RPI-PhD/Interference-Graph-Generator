@@ -6,15 +6,16 @@ void compute_use_def_block(Function &blocks, const Register_mapping &regMap, con
     int reg_ID;
     size_t reg, i;
 
-    for (Function::value_type &block : blocks){
+    for (Function::iterator it = blocks.end(); it != blocks.begin();){
 
-        Block *bl = &block.second;
+        Block *bl = &(--it)->second;
 
         init_bits(&bl->use_block,num_regs);
         init_bits(&bl->def_block,num_regs);
+        init_bits(&bl->out_block,num_regs);
 
         for (i = 0; i < bl->num_instr; ++i){
-            Instruct in = bl->instrcts[i];
+            const Instruct &in = bl->instrcts[i];
 
             for (reg = 0; reg < in.size_use; ++reg){
                 reg_ID = regMap.find(in.use[reg])->second;
@@ -46,14 +47,13 @@ void compute_use_def_block_phis(Function &blocks,Register_mapping &regMap){
 
         for (i = 0; i < bl->num_Phi; ++i){
 
-            Phi phi = bl->phis[i];
+            const Phi &phi = bl->phis[i];
 
             for (jmp = 0; jmp < phi.num_pred; ++jmp){
                 reg_ID = regMap.find(phi.use[jmp])->second;
                 pred_block = &blocks.find(phi.predecessors[jmp])->second;
 
-                if (!bit_is_active(&pred_block->def_block,reg_ID))
-                    set_reg_live(&pred_block->use_block,reg_ID);
+                set_reg_live(&pred_block->out_block,reg_ID);
             }
         }
     }
@@ -62,7 +62,7 @@ void compute_use_def_block_phis(Function &blocks,Register_mapping &regMap){
 
 // https://www.geeksforgeeks.org/compiler-design/liveliness-analysis-in-compiler-design/
 void compute_in_out(Function &blocks, int num_regs){
-    int in_diff, out_diff;
+    int in_diff, out_diff, changed;
     size_t i;
 
     bitReg in_copy, out_copy, tmp;
@@ -75,19 +75,20 @@ void compute_in_out(Function &blocks, int num_regs){
         Block *bl = &block.second;
 
         init_bits(&bl->in_block,num_regs);
-        init_bits(&bl->out_block,num_regs);
 
     }
 
     do {
 
-        in_diff = out_diff = FALSE_;
+        changed = FALSE_;
 
         for (Function::value_type &block : blocks){
 
             Block *bl = &block.second;
             bitReg *in = &bl->in_block;
             bitReg *out = &bl->out_block;
+
+            memcpy(out_copy.bits,out->bits,out->reglines * sizeof(BITSIZE));
 
             for (i = 0; i < bl->num_succ; ++i){
                 size_t s = bl->successors[i];
@@ -102,13 +103,14 @@ void compute_in_out(Function &blocks, int num_regs){
             out_diff = memcmp(out->bits,out_copy.bits,out->reglines * sizeof(BITSIZE)) != FALSE_;
 
             if (in_diff || out_diff){
+                changed = TRUE_;
                 memcpy(in->bits,in_copy.bits,in_copy.reglines * sizeof(BITSIZE));
                 memcpy(out->bits,out_copy.bits,out_copy.reglines * sizeof(BITSIZE));
             }
         }
 
 
-    } while (in_diff || out_diff);
+    } while (changed);
 
 
     free(tmp.bits);
@@ -195,7 +197,7 @@ void analyze_registers(FILE *fp, char fl_name[], int file_size, int recursive, i
                 char * nameptr = block_map.func_names + PATH_MAX * block_map.func_size;
 
                 memcpy(nameptr, func_tok_ptr + 1, ((func_tok_len >= PATH_MAX) ? PATH_MAX : func_tok_len) - 1);  // This is gross | TODO: fix | maybe don't close file and don't copy
-                nameptr[func_tok_len] = '\0';
+                nameptr[func_tok_len - 1] = '\0';
 
             } else { continue; }
         }
@@ -239,7 +241,6 @@ void analyze_registers(FILE *fp, char fl_name[], int file_size, int recursive, i
 
     }
 
-    fclose(fp);
     if (line)
         free(line);
 

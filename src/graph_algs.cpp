@@ -1,7 +1,3 @@
-//
-// Created by haven on 12/23/25.
-//
-
 #include "../include/graph_algs.h"
 #include "../include/io_ops.h"
 #include "../include/aligned_realloc.h"
@@ -221,14 +217,13 @@ void verify_colors(CSR * csr, Edge_list_funcs * el)
 }
 
 void generate_edge_list(Function &blocks,
-                        Register_mapping regmap,
+                        const Register_mapping &regmap,
                         Edge_list_funcs * el){
     int i, r, regnum_d, regnum_u;
     size_t d, u;
     Block *bl;
     bitReg *out;
-    Instruct I;
-    char* def, *use;
+    const char* def, *use;
 
     int num_regs = regmap.size();
     bitReg Live;
@@ -243,13 +238,13 @@ void generate_edge_list(Function &blocks,
             Live.bits[i] = out->bits[i];
 
         for (i = bl->num_instr - 1; i >= 0; --i){
-            I = bl->instrcts[i];
+            const Instruct &I = bl->instrcts[i];
 
 
             for (d = 0; d < I.size_def; ++d){
 
                 def = I.def[d];
-                regnum_d = regmap[def];
+                regnum_d = regmap.find(def)->second;
 
                 for (r = 0; r < num_regs; ++r){
                     if(bit_is_active(&Live,r) && r != regnum_d){
@@ -283,14 +278,14 @@ void generate_edge_list(Function &blocks,
             // live := use(I) ∪ (live − def(I))
             for (d = 0; d < I.size_def; ++d){
                 def = I.def[d];
-                regnum_d = regmap[def];
+                regnum_d = regmap.find(def)->second;
                 kill_reg(&Live,regnum_d);
 
             }
 
             for (u = 0; u < I.size_use; ++u){
                 use = I.use[u];
-                regnum_u = regmap[use];
+                regnum_u = regmap.find(use)->second;
                 set_reg_live(&Live,regnum_u);
             }
 
@@ -377,11 +372,9 @@ void generate_all_edge_lists(IRFuncs &funcs, char* fl_name, int recursive, int c
         char * funcname = funcs.func_names + ii * PATH_MAX;
         init_EL(el + ii, funcname);
         (el + ii)->num_verts = funcs.regs[ii].size();
-        if (ii == 0)
-        {
-            strcat(fl_name, ".txt");
-            fp = create_edgelist_file(fl_name);
-        }
+
+        if (ii == 0) fp = create_edgelist_file(fl_name);
+
         generate_edge_list(funcs.funcs[ii], funcs.regs[ii], el + ii);
         if (coloring)
         {
@@ -401,7 +394,6 @@ void generate_all_edge_lists(IRFuncs &funcs, char* fl_name, int recursive, int c
     }
     if (fp == NULL)
     {
-        strcat(fl_name, ".txt");
         free(el);
         free(el_recursed);
         return;
