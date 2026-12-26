@@ -24,13 +24,13 @@ def get_per_file_data(file, indep_graph, rec_graph):
             V = int(next(f,None).split("=", 1)[1].strip().split()[0])
             E = int(next(f,None).split("=", 1)[1].strip().split()[0])
             CHI = int(next(f,None).split("=", 1)[1].strip().split()[0])
-            mex_deg = int(next(f,None).split("=", 1)[1].strip().split()[0])
+            max_deg = int(next(f,None).split("=", 1)[1].strip().split()[0])
             avg_deg = float(next(f,None).split("=", 1)[1].strip().split()[0])
             num_unex = int(next(f,None).split(":", 1)[1].strip().split()[0][0])
 
             # Keep track of this table pattern
             # If CHI is 0, you have a bigger problem than divide by 0, but will add epsilon anyways and can notice outrageous plots
-            value = (V, E, E / (V + EPSILON), CHI + EPSILON, mex_deg, avg_deg, num_unex)
+            value = (V, E, E / (V + EPSILON), CHI + EPSILON, max_deg, avg_deg, num_unex)
 
             if is_rec:
                 rec_graph[file + cur_func] = value

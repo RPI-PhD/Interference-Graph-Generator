@@ -5,7 +5,7 @@
 #
 
 CXX = g++
-override CXXFLAGS := -std=c++17 -Wall -Wextra -fsanitize=address -pedantic -Ofast -g -Iexternal/unordered_dense/include $(CXXFLAGS)
+override CXXFLAGS := -std=c++17 -Ofast -Iexternal/unordered_dense/include $(CXXFLAGS)
 LDLIBS += $(if $(wildcard /usr/lib*/libfmt.*),-lfmt,)
 
 #INP_DIR = data/DATASETv2
@@ -40,7 +40,7 @@ all: run
 $(TARGET): $(OBJS)
 	$(CXX) $(CXXFLAGS) -o $(TARGET) $(OBJS)
 
-build/%.o: src/%.cpp
+build/%.o: cpp/src
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 dirs:

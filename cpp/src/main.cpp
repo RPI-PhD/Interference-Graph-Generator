@@ -49,14 +49,14 @@ int main(int argc, char **argv){
 
     strcat(graph_file_ttl, ".txt");
 
-    for (int i = 0; i < 10000; ++i) {
-        // fprintf(stderr, "Iteration: %d\n", i);
-        //
-        rewind(fp);
+    // for (int i = 0; i < 10000; ++i) {
+    //     // fprintf(stderr, "Iteration: %d\n", i);
+    //     //
+    //     rewind(fp);
 
-        analyze_registers(fp, graph_file_ttl, size,
-                          flags->recursive, flags->coloring);
-    }
+    analyze_registers(fp, graph_file_ttl, size,
+                      flags->recursive, flags->coloring);
+    //}
 
     fclose(fp);
     free(flags);
