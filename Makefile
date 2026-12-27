@@ -13,9 +13,9 @@ FLAGS = -rc
 IR_DIR  = data/LLVM_IR
 OUT_DIR = data/output_graph
 
-PY_ENV = src/environment.yaml
+PY_ENV = python/environment.yaml
 PY_ENV_NAME = Interference-Graph-Generator
-PY_SCRIPT = src/get_graph_stats.py
+PY_SCRIPT = python/get_graph_stats.py
 PY_ENV_STAMP := ./build/.conda_env_$(PY_ENV_NAME).stamp
 
 INP_FILES := $(wildcard $(INP_DIR)/*.c)
@@ -26,7 +26,7 @@ OUTPUT_FILES := $(IR_FILES:$(IR_DIR)/%-mem2reg.ll=$(OUT_DIR)/%-mem2reg.txt)
 
 FILES = aligned_realloc init bitset_ops generate_IR graph_algs io_ops state_machine main
 SRCS := $(addsuffix .cpp,$(FILES))
-SRCS := $(addprefix src/,$(SRCS))
+SRCS := $(addprefix cpp/src/,$(SRCS))
 OBJS := $(addsuffix .o,$(FILES))
 OBJS := $(addprefix build/,$(OBJS))
 TARGET = bin/generate_IR
@@ -40,7 +40,7 @@ all: run
 $(TARGET): $(OBJS)
 	$(CXX) $(CXXFLAGS) -o $(TARGET) $(OBJS)
 
-build/%.o: cpp/src
+build/%.o: cpp/src/%.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 dirs:

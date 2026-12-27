@@ -11,11 +11,16 @@ inline size_t write_siz = 0;
 
 typedef struct
 {
-    int recursive;
-    int coloring;
+    uint8_t recursive;
+    uint8_t coloring;
+    char *fl_name;                  // input IR file
+    FILE *fp;                       // fl_name, opened for reading
+    int file_size;
+    char graph_file[PATH_MAX];      // output edge list file
 } Flags;
 
-void parse_args(Flags* flags, const char *arg);
+// Fills in everything analyze_registers needs from the command line, exits if there is no usable input file
+void parse_args(Flags* flags, int argc, char **argv);
 
 FILE *create_edgelist_file(char fl_name[]);
 

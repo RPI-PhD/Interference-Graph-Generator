@@ -27,7 +27,7 @@ build $graph/\\1-mem2reg.txt: graph $ir/\\1-mem2reg.ll | $exe
 
 foreach(f ${FILES})
     string(APPEND objs " $builddir/${f}.o")
-    string(APPEND compile "build $builddir/${f}.o: cxx src/${f}.cpp\n")
+    string(APPEND compile "build $builddir/${f}.o: cxx cpp/src/${f}.cpp\n")
 endforeach()
 
 foreach(v INP_DIR DATA_DIR FLAGS TIMEOUT MEM_MB)

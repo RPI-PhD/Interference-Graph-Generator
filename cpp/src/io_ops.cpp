@@ -1,24 +1,77 @@
 #include "../include/io_ops.h"
+#include <libgen.h>
 #define COPY_BUFFER_SIZE    200
 
-void parse_args(Flags* flags, const char *arg)
+static void open_ir_file(Flags* flags)
 {
-    if (arg == NULL || flags == NULL) return;
-    if (*arg != '-') return;
-    for (; *arg != '\0'; arg++)
+    struct stat st;
+
+    flags->fp = fopen(flags->fl_name,"r");
+
+    if (flags->fp == NULL){
+        fprintf(stderr,"Could not open file %s\n",flags->fl_name);
+        exit(EXIT_FAILURE);
+    }
+
+    stat(flags->fl_name, &st);
+    flags->file_size = st.st_size;
+}
+
+static void set_graph_file(Flags* flags)
+{
+    char path[PATH_MAX];
+    const char *last = strrchr(flags->fl_name,'/');
+    const char *name = (last == NULL) ? flags->fl_name : last + 1;
+    int name_len = strlen(name) - strlen(".ll");
+
+    snprintf(path, PATH_MAX, "%s", flags->fl_name);
+
+    snprintf(flags->graph_file, PATH_MAX, "%s/output_graph/%.*s.txt",
+             dirname(dirname(path)), name_len, name);
+}
+
+void parse_args(Flags* flags, int argc, char **argv)
+{
+    const char *arg;
+
+    for (int ii = 1; ii < argc; ii++)
     {
-        switch (*arg)
+        arg = argv[ii];
+
+        // run_generator.sh and deploy.cmake pass the file without -f
+        if (*arg != '-')
         {
-        case 'r':
-            flags->recursive = TRUE_;
-            break;
-        case 'c':
-            flags->coloring = TRUE_;
-            break;
-        default:
-            break;
+            if (flags->fl_name == NULL) flags->fl_name = argv[ii];
+            continue;
+        }
+
+        for (; *arg != '\0'; arg++)
+        {
+            switch (*arg)
+            {
+            case 'r':
+                flags->recursive = TRUE_;
+                break;
+            case 'c':
+                flags->coloring = TRUE_;
+                break;
+            case 'f':
+                if (ii + 1 < argc) flags->fl_name = argv[++ii];
+                break;
+            default:
+                break;
+            }
         }
     }
+
+    if (flags->fl_name == NULL)
+    {
+        fprintf(stderr, "You must provide a filename\n");
+        exit(EXIT_FAILURE);
+    }
+
+    open_ir_file(flags);
+    set_graph_file(flags);
 }
 
 FILE *create_edgelist_file(char fl_name[]){
