@@ -9,7 +9,7 @@
 #define MAX_USE_DEF             20
 #define MAX_ID_NAME_LEN         50
 #define BYTES_PER_FUNCTION      50
-#define MAX_PREDECESSORS        10
+#define MAX_PREDECESSORS        20
 #define MAX_NUM_BLOCKS          512
 #define MAX_NUM_REGS            2048
 

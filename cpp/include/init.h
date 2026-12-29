@@ -8,6 +8,24 @@ typedef enum {
     INTERMEDIATE
 } LINE_TYPE;
 
+#ifndef _WIN32
+
+    #define GETLINE(LINEPTR, N, STREAM) ::getline(LINEPTR, N, STREAM)
+
+#else
+
+    #warning NOT IMPLEMENTED YET
+
+#endif
+
+// static inline ssize_t win_getline(
+//     char **restrict lineptr,
+//     size_t *restrict n,
+//     FILE *restrict stream) {
+//
+//
+// }
+
 inline const char *skip_whitespace(const char *p){
     for (; *p == ' ' || *p == '\t'; ++p);
     return p;
@@ -46,7 +64,7 @@ static inline LINE_TYPE handle_switch(char *&line,
     while (line[2] != ']'){
 
         compute_successors(line,block,regMap,reg_idx);
-        getline(&line, &len, fp);
+        GETLINE(&line, &len, fp);
 
     }
 

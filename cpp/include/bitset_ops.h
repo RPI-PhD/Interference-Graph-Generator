@@ -3,7 +3,7 @@
 
 #include "master.h"
 
-typedef u_int64_t BITSIZE;
+typedef uint64_t BITSIZE;
 
 typedef struct {
     short reglines;

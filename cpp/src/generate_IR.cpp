@@ -156,7 +156,7 @@ void analyze_registers(FILE *fp, char fl_name[], int file_size, int recursive, i
     block_map.func_names = (char*) malloc(num_funcs * sizeof(char) * PATH_MAX);
 
 
-    while (getline(&line, &len, fp) != -1) {
+    while (GETLINE(&line, &len, fp) != -1) {
         if (!in_func){
             if (strncmp(line,"define",6) == 0) {
 
